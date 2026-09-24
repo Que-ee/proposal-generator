@@ -3,36 +3,64 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { Slot } from "radix-ui"
 
+// Figma "Buttons" board is the visual source of truth. Sizes own all geometry
+// (height, padding, gap, type, icon slot); variants only change colour, so a
+// given size is identical across variants.
+
+// The DS has one bordered low-emphasis button ("secondary"). It is the only
+// variant with a border, as in Figma; the border stays (transparent when
+// focused/disabled) so its width never shifts between states.
+// `outline` is a TEMPORARY COMPATIBILITY ALIAS of `secondary` (same class
+// string, so they cannot drift). Consolidate call sites in the Phase 9 cleanup.
+const secondaryLook =
+  "border border-button-secondary-border bg-button-secondary text-foreground hover:bg-button-secondary-hover active:bg-button-secondary-active focus-visible:border-transparent focus-visible:bg-button-secondary-hover"
+
+const sizeSm =
+  "min-h-(--ds-control-sm) gap-(--ds-button-gap-sm) px-(--ds-button-padding-sm) type-label font-medium [--ds-button-icon:var(--ds-icon-sm)] [--ds-button-loader:var(--ds-icon-sm)]"
+const sizeIconSm =
+  "min-h-(--ds-control-sm) w-(--ds-control-sm) p-0 pointer-coarse:min-w-(--ds-touch-target) [--ds-button-icon:var(--ds-icon-lg)]"
+
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button relative inline-flex shrink-0 items-center justify-center rounded-ds-sm whitespace-nowrap select-none ds-transition ds-button-focus disabled:cursor-not-allowed aria-disabled:cursor-not-allowed data-loading:pointer-events-none pointer-coarse:min-h-(--ds-touch-target) [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--ds-button-icon)",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/80",
-        outline:
-          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+        default:
+          "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active",
+        secondary: secondaryLook,
+        outline: secondaryLook, // temporary alias of `secondary` — see above
         ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+          "bg-transparent text-foreground hover:bg-button-ghost-hover active:bg-button-ghost-active data-loading:text-disabled-foreground",
         destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
+          "bg-destructive text-destructive-foreground hover:bg-destructive-hover active:bg-destructive-active",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
+        sm: sizeSm,
         default:
-          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        icon: "size-8",
-        "icon-xs":
-          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm":
-          "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
-        "icon-lg": "size-9",
+          "min-h-(--ds-control-md) gap-(--ds-button-gap-md) px-(--ds-button-padding-md) type-label font-medium [--ds-button-icon:var(--ds-icon-sm)] [--ds-button-loader:var(--ds-icon-sm)]",
+        lg: "min-h-(--ds-control-lg) gap-(--ds-button-gap-lg) px-(--ds-button-padding-lg) type-small font-normal [--ds-button-icon:var(--ds-icon-lg)] [--ds-button-loader:var(--ds-icon-xl)]",
+        /** @deprecated alias of `sm`; do not use in new code. */
+        xs: sizeSm,
+        // Icon-only buttons are not on the Figma board; kept for existing usages.
+        icon: "min-h-(--ds-control-md) w-(--ds-control-md) p-0 pointer-coarse:min-w-(--ds-touch-target) [--ds-button-icon:var(--ds-icon-lg)]",
+        "icon-sm": sizeIconSm,
+        /** @deprecated alias of `icon-sm`; do not use in new code. */
+        "icon-xs": sizeIconSm,
+        "icon-lg":
+          "min-h-(--ds-control-lg) w-(--ds-control-lg) p-0 [--ds-button-icon:var(--ds-icon-lg)]",
       },
     },
+    compoundVariants: [
+      {
+        // Disabled is the same flat treatment for every filled/bordered
+        // variant. A loading button is aria-disabled too, but keeps its
+        // variant look, so it is excluded via aria-busy.
+        variant: ["default", "outline", "secondary", "ghost", "destructive"],
+        className:
+          "disabled:border-transparent disabled:bg-disabled-background disabled:text-disabled-foreground aria-disabled:not-aria-busy:border-transparent aria-disabled:not-aria-busy:bg-disabled-background aria-disabled:not-aria-busy:text-disabled-foreground",
+      },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",
@@ -40,26 +68,83 @@ const buttonVariants = cva(
   }
 )
 
+const LOADER_DELAYS = [
+  "",
+  "[animation-delay:calc(var(--ds-duration-spinner)*-2/3)]",
+  "[animation-delay:calc(var(--ds-duration-spinner)*-1/3)]",
+]
+
+// Sits in the icon slot (14 / 14 / 20px per size, as in Figma) and uses currentColor.
+function ButtonLoader() {
+  return (
+    <span
+      aria-hidden="true"
+      data-slot="button-loader"
+      className="inline-flex size-(--ds-button-loader,var(--ds-button-icon)) shrink-0 items-center justify-center gap-px"
+    >
+      {LOADER_DELAYS.map((delay, i) => (
+        <span
+          key={i}
+          className={cn(
+            "size-(--ds-button-loader-dot) rounded-full bg-current [animation:ds-button-dot_var(--ds-duration-spinner)_steps(1,end)_infinite]",
+            delay
+          )}
+        />
+      ))}
+    </span>
+  )
+}
+
+type ButtonProps = React.ComponentProps<"button"> &
+  VariantProps<typeof buttonVariants> & {
+    asChild?: boolean
+    /** Real loading state: blocks clicks, keeps focus and the variant look. */
+    loading?: boolean
+    /** Label shown while loading — use the progressive verb ("Generating…"). */
+    loadingText?: React.ReactNode
+  }
+
 function Button({
   className,
   variant = "default",
   size = "default",
   asChild = false,
+  loading = false,
+  loadingText,
+  onClick,
+  children,
+  "aria-busy": ariaBusy,
+  "aria-disabled": ariaDisabled,
   ...props
-}: React.ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & {
-    asChild?: boolean
-  }) {
+}: ButtonProps) {
   const Comp = asChild ? Slot.Root : "button"
+  const isLoading = loading && !asChild
 
   return (
     <Comp
+      {...props}
       data-slot="button"
       data-variant={variant}
       data-size={size}
+      data-loading={isLoading || undefined}
+      aria-busy={isLoading || ariaBusy || undefined}
+      aria-disabled={isLoading || ariaDisabled || undefined}
       className={cn(buttonVariants({ variant, size, className }))}
-      {...props}
-    />
+      onClick={
+        isLoading
+          ? (event: React.MouseEvent<HTMLButtonElement>) => event.preventDefault()
+          : onClick
+      }
+    >
+      {isLoading ? (
+        <>
+          {loadingText ?? children}
+          <ButtonLoader />
+        </>
+      ) : (
+        children
+      )}
+    </Comp>
   )
 }
 

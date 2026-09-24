@@ -2,7 +2,7 @@
 
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionCard } from "@/components/shared/section-card";
 import { ExperienceEntryCard } from "./experience-entry-card";
 import type { ExperienceEntry } from "@/types";
 
@@ -42,39 +42,47 @@ export function ExperienceSection({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Experience</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        {entries.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No experience added yet. Add a role or project so the AI has
-            something real to draw from.
-          </p>
-        ) : null}
-
-        {entries.map((entry, index) => (
-          <ExperienceEntryCard
-            key={entry.id}
-            entry={entry}
-            index={index}
-            errors={errors[index] ?? {}}
-            onChange={(patch) => updateAt(index, patch)}
-            onRemove={() => removeAt(index)}
-          />
-        ))}
-
-        <Button
-          type="button"
-          variant="outline"
-          onClick={addEntry}
-          className="w-fit gap-1.5"
-        >
-          <Plus className="size-4" />
-          Add experience
+    <SectionCard
+      title="Experience"
+      description="The roles and projects a proposal can draw evidence from."
+      action={
+        <Button type="button" variant="secondary" size="sm" onClick={addEntry}>
+          <Plus />
+          Add
         </Button>
-      </CardContent>
-    </Card>
+      }
+    >
+      {entries.length === 0 ? (
+        <div className="rounded-ds-sm border border-dashed border-border px-4 py-8 text-center">
+          <p className="type-small text-muted-foreground">
+            No experience added yet.
+          </p>
+          <p className="type-caption mt-1 text-muted-foreground">
+            Add a role or project so the AI has something real to draw from.
+          </p>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={addEntry}
+            className="mt-3"
+          >
+            <Plus />
+            Add experience
+          </Button>
+        </div>
+      ) : null}
+
+      {entries.map((entry, index) => (
+        <ExperienceEntryCard
+          key={entry.id}
+          entry={entry}
+          index={index}
+          errors={errors[index] ?? {}}
+          onChange={(patch) => updateAt(index, patch)}
+          onRemove={() => removeAt(index)}
+        />
+      ))}
+    </SectionCard>
   );
 }

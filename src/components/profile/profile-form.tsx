@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckCircle2, Loader2, ShieldCheck, TriangleAlert } from "lucide-react";
+import { ShieldCheck, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { Card, CardContent } from "@/components/ui/card";
+import { StatusMessage } from "@/components/shared/status-message";
 import { getMyProfile, saveProfile } from "@/lib/profile/api";
 import { freelancerProfileSchema } from "@/types";
 import type { FreelancerProfile } from "@/types";
@@ -126,20 +129,24 @@ export function ProfileForm() {
 
   if (loading || !profile) {
     return (
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Loader2 className="size-4 animate-spin" />
-        Loading your profile…
-      </div>
+      <Card>
+        <CardContent className="type-small flex items-center justify-center gap-2 py-14 text-muted-foreground">
+          <Spinner />
+          Loading your profile…
+        </CardContent>
+      </Card>
     );
   }
 
   return (
     <div className="flex flex-col gap-6">
       {loadError ? (
-        <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-          <TriangleAlert className="size-4 shrink-0" />
-          Couldn&apos;t load a saved profile ({loadError}). You can still fill
-          this out and save.
+        <div className="type-small flex items-start gap-2 rounded-ds-sm bg-destructive-subtle px-3 py-2.5 text-destructive">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+          <span>
+            Couldn&apos;t load a saved profile ({loadError}). You can still fill
+            this out and save.
+          </span>
         </div>
       ) : null}
 
@@ -165,31 +172,32 @@ export function ProfileForm() {
         }
       />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <Button type="button" onClick={handleSave} disabled={saving} className="w-fit">
-          {saving ? <Loader2 className="size-4 animate-spin" /> : null}
-          {saving ? "Saving…" : "Save profile"}
-        </Button>
+      {/* Sticky so the commit action stays reachable on a long form. */}
+      <div className="sticky bottom-0 z-20 -mx-(--ds-layout-gutter-small) mt-1 border-t border-border-subtle bg-surface px-(--ds-layout-gutter-small) py-3 sm:-mx-(--ds-layout-gutter) sm:px-(--ds-layout-gutter)">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <Button
+            type="button"
+            onClick={handleSave}
+            loading={saving}
+            loadingText="Saving…"
+          >
+            Save profile
+          </Button>
 
-        {saved ? (
-          <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <CheckCircle2 className="size-4 text-primary" />
-            Saved
-          </span>
-        ) : null}
+          {saved ? <StatusMessage tone="success">Saved</StatusMessage> : null}
+          {saveError ? (
+            <StatusMessage tone="error">{saveError}</StatusMessage>
+          ) : null}
 
-        {saveError ? (
-          <span className="flex items-center gap-1.5 text-sm text-destructive">
-            <TriangleAlert className="size-4" />
-            {saveError}
-          </span>
-        ) : null}
+          <p className="type-caption ml-auto flex items-center gap-1.5 text-muted-foreground">
+            <ShieldCheck className="size-3.5 shrink-0" />
+            <span className="hidden sm:inline">
+              Stored in your Supabase database, not just this browser.
+            </span>
+            <span className="sm:hidden">Stored in Supabase.</span>
+          </p>
+        </div>
       </div>
-
-      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <ShieldCheck className="size-3.5 shrink-0" />
-        Stored in your Supabase database, not just this browser.
-      </p>
     </div>
   );
 }

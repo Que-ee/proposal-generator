@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionCard } from "@/components/shared/section-card";
 import {
   Select,
   SelectContent,
@@ -43,11 +43,11 @@ export function PreferencesSection({
   onChange: (patch: Partial<ProposalPreferences>) => void;
 }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Proposal preferences</CardTitle>
-      </CardHeader>
-      <CardContent className="grid gap-4 sm:grid-cols-3">
+    <SectionCard
+      title="Proposal preferences"
+      description="How every draft should sound and close."
+      contentClassName="grid gap-4 sm:grid-cols-3"
+    >
         <Field label="Tone">
           <Select
             value={preferences.tone}
@@ -105,7 +105,6 @@ export function PreferencesSection({
             </SelectContent>
           </Select>
         </Field>
-      </CardContent>
-    </Card>
+    </SectionCard>
   );
 }

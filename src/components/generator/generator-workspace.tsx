@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, TriangleAlert } from "lucide-react";
+import { TriangleAlert, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { Card, CardContent } from "@/components/ui/card";
+import { StateBlock } from "@/components/shared/status-message";
 import { getMyProfile } from "@/lib/profile/api";
 import { analyzeJob, generateProposal } from "@/lib/ai/client";
 import { createProposal, saveProposalEdit } from "@/lib/proposals/api";
@@ -147,20 +149,25 @@ export function GeneratorWorkspace() {
 
   if (profileStatus === "loading") {
     return (
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Loader2 className="size-4 animate-spin" />
-        Loading your profile…
-      </div>
+      <Card>
+        <CardContent className="type-small flex items-center justify-center gap-2 py-14 text-muted-foreground">
+          <Spinner />
+          Loading your profile…
+        </CardContent>
+      </Card>
     );
   }
 
   if (profileStatus === "error") {
     return (
       <Card>
-        <CardContent className="flex items-start gap-2 py-6 text-sm text-destructive">
-          <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-          Couldn&apos;t load your profile. Check your Supabase configuration
-          and try again.
+        <CardContent className="p-0">
+          <StateBlock
+            icon={TriangleAlert}
+            tone="error"
+            title="Couldn't load your profile"
+            description="Check your Supabase configuration and try again."
+          />
         </CardContent>
       </Card>
     );
@@ -169,22 +176,27 @@ export function GeneratorWorkspace() {
   if (!profile) {
     return (
       <Card>
-        <CardContent className="flex flex-col items-center gap-3 py-16 text-center">
-          <p className="text-sm text-muted-foreground">
-            You&apos;ll need a saved freelancer profile before generating
-            proposals — that&apos;s what the AI grounds every proposal in.
-          </p>
-          <Button asChild>
-            <Link href="/profile">Set up your profile</Link>
-          </Button>
+        <CardContent className="p-0">
+          <StateBlock
+            icon={UserRound}
+            title="Set up your profile first"
+            description="Every proposal is grounded in your saved experience, so there's nothing to write from until your profile exists."
+            action={
+              <Button asChild>
+                <Link href="/profile">Set up your profile</Link>
+              </Button>
+            }
+          />
         </CardContent>
       </Card>
     );
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-      <div className="flex flex-col gap-6">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,370px)_minmax(0,1fr)] lg:items-start">
+      {/* The job post stays in view on wide screens while the analysis and
+          the draft are read beside it. */}
+      <div className="flex flex-col gap-6 lg:sticky lg:top-[calc(3.5rem+var(--ds-layout-gutter-small))]">
         <JobInputPanel
           jobPost={jobPost}
           onChange={setJobPost}

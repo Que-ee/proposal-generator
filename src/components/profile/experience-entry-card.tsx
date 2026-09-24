@@ -2,7 +2,6 @@
 
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/components/shared/field";
@@ -24,22 +23,23 @@ export function ExperienceEntryCard({
   onRemove: () => void;
 }) {
   return (
-    <Card>
-      <CardHeader className="flex-row items-center justify-between space-y-0">
-        <CardTitle className="text-base">
+    <div className="rounded-ds-sm border border-border-subtle bg-background p-4">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h3 className="type-label min-w-0 truncate font-semibold text-foreground">
           {entry.title || `Experience ${index + 1}`}
-        </CardTitle>
+        </h3>
         <Button
           type="button"
           variant="ghost"
-          size="icon"
+          size="icon-sm"
           onClick={onRemove}
           aria-label="Remove this experience entry"
+          className="shrink-0 hover:text-destructive"
         >
-          <Trash2 className="size-4" />
+          <Trash2 />
         </Button>
-      </CardHeader>
-      <CardContent className="grid gap-4 sm:grid-cols-2">
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Title" error={errors.title}>
           <Input
             value={entry.title}
@@ -93,7 +93,7 @@ export function ExperienceEntryCard({
             addLabel="Add evidence"
           />
         </Field>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

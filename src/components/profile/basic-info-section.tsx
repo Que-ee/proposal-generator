@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionCard } from "@/components/shared/section-card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/components/shared/field";
@@ -16,11 +16,11 @@ export function BasicInfoSection({
   onChange: (patch: Partial<FreelancerProfile>) => void;
 }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Basic information</CardTitle>
-      </CardHeader>
-      <CardContent className="grid gap-4 sm:grid-cols-2">
+    <SectionCard
+      title="Basic information"
+      description="How you introduce yourself at the top of a proposal."
+      contentClassName="grid gap-4 sm:grid-cols-2"
+    >
         <Field label="Full name" htmlFor="fullName" error={errors.fullName}>
           <Input
             id="fullName"
@@ -89,7 +89,6 @@ export function BasicInfoSection({
             placeholder="https://your-portfolio.com"
           />
         </Field>
-      </CardContent>
-    </Card>
+    </SectionCard>
   );
 }
