@@ -14,28 +14,48 @@ export function AppNav() {
   const pathname = usePathname();
 
   return (
-    <header className="border-b border-border">
-      <nav className="mx-auto flex w-full max-w-6xl items-center gap-1 px-4 py-3 sm:px-6">
-        {LINKS.map((link) => {
-          const isActive =
-            link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
+    <header className="sticky top-0 z-30 border-b border-border-subtle bg-surface">
+      <div className="mx-auto flex h-14 w-full max-w-(--app-page-max) items-center gap-4 px-(--ds-layout-gutter-small) sm:px-(--ds-layout-gutter)">
+        <Link
+          href="/"
+          className="flex shrink-0 items-center gap-3 rounded-ds-sm ds-focus"
+        >
+          <span
+            aria-hidden="true"
+            className="flex size-8 items-center justify-center rounded-ds-md bg-primary type-label font-bold tracking-tight text-primary-foreground"
+          >
+            PG
+          </span>
+          <span className="type-small hidden font-semibold tracking-tight sm:inline">
+            Proposal Generator
+          </span>
+        </Link>
 
-          return (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={cn(
-                "rounded-md px-3 py-1.5 text-sm font-medium outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
-                isActive
-                  ? "bg-foreground text-background"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
-              )}
-            >
-              {link.label}
-            </Link>
-          );
-        })}
-      </nav>
+        <nav aria-label="Main" className="flex items-center gap-1 sm:ml-2">
+          {LINKS.map((link) => {
+            const isActive =
+              link.href === "/"
+                ? pathname === "/"
+                : pathname.startsWith(link.href);
+
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  "type-label inline-flex items-center rounded-ds-sm px-3 py-2 ds-transition ds-focus pointer-coarse:min-h-(--ds-touch-target)",
+                  isActive
+                    ? "bg-primary-subtle font-semibold text-primary"
+                    : "font-medium text-muted-foreground hover:bg-background hover:text-foreground"
+                )}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
     </header>
   );
 }

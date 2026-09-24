@@ -1,15 +1,22 @@
+import { PageContainer } from "@/components/shared/page-container";
 import { ProposalList } from "@/components/proposals/proposal-list";
+import { PageHeader } from "@/components/shared/page-header";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 export default function ProposalsPage() {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
-      <div className="mb-6 flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Proposals</h1>
-        <p className="text-sm text-muted-foreground">
-          Everything you&apos;ve generated, newest first.
-        </p>
-      </div>
+    <PageContainer>
+      <PageHeader
+        title="Proposals"
+        description="Everything you've generated, newest first."
+        action={
+          <Button asChild variant="outline">
+            <Link href="/">New proposal</Link>
+          </Button>
+        }
+      />
       <ProposalList />
-    </div>
+    </PageContainer>
   );
 }

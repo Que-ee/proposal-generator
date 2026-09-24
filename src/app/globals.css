@@ -7,8 +7,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-figtree), Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -46,33 +46,399 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* DS semantic roles exposed as Tailwind utilities (bg-surface,
+     border-border-control, text-foreground-secondary, ...). Primitives and
+     product code consume these names — never raw --ds-* base values. */
+  --color-surface: var(--ds-surface);
+  --color-surface-elevated: var(--ds-surface-elevated);
+  --color-surface-muted: var(--ds-surface-muted);
+  --color-surface-hover: var(--ds-surface-hover);
+  --color-surface-active: var(--ds-surface-active);
+  --color-foreground-secondary: var(--ds-foreground-secondary);
+  --color-foreground-inverse: var(--ds-foreground-inverse);
+  --color-border-subtle: var(--ds-border-subtle);
+  --color-border-control: var(--ds-border-control);
+  --color-border-hover: var(--ds-border-hover);
+  --color-border-focus: var(--ds-border-focus);
+  --color-primary-hover: var(--ds-primary-hover);
+  --color-primary-active: var(--ds-primary-active);
+  --color-primary-subtle: var(--ds-primary-subtle);
+  --color-primary-subtle-hover: var(--ds-primary-subtle-hover);
+  --color-success: var(--ds-success);
+  --color-success-subtle: var(--ds-success-subtle);
+  --color-warning: var(--ds-warning);
+  --color-warning-subtle: var(--ds-warning-subtle);
+  --color-destructive-foreground: var(--ds-foreground-on-destructive);
+  --color-destructive-hover: var(--ds-destructive-hover);
+  --color-destructive-active: var(--ds-destructive-active);
+  --color-destructive-subtle: var(--ds-destructive-subtle);
+  --color-disabled-background: var(--ds-disabled-background);
+  --color-disabled-foreground: var(--ds-disabled-foreground);
+
+  /* Button role aliases (see --ds-button-* below). */
+  --color-button-secondary: var(--ds-button-secondary-background);
+  --color-button-secondary-hover: var(--ds-button-secondary-background-hover);
+  --color-button-secondary-active: var(--ds-button-secondary-background-active);
+  --color-button-secondary-border: var(--ds-button-secondary-border);
+  --color-button-ghost-hover: var(--ds-button-ghost-background-hover);
+  --color-button-ghost-active: var(--ds-button-ghost-background-active);
+
+  /* DS shape/elevation. Namespaced (rounded-ds-*) so the legacy
+     rounded-sm/md/lg scale used by unmigrated components is untouched. */
+  --radius-ds-xs: var(--ds-radius-xs);
+  --radius-ds-sm: var(--ds-radius-sm);
+  --radius-ds-md: var(--ds-radius-md);
+  --radius-ds-lg: var(--ds-radius-lg);
+  --shadow-ds-control: var(--ds-shadow-control);
+  --shadow-ds-1: var(--ds-shadow-1);
+  --shadow-ds-2: var(--ds-shadow-2);
 }
 
+/* DS focus treatment: 2px solid focus-ring outline, 3px offset. Applied only
+   on :focus-visible, so pointer users don't get it on click for buttons/links
+   while keyboard users always do. */
+@utility ds-focus {
+  &:focus-visible {
+    outline: var(--ds-focus-width) solid var(--ds-focus-ring);
+    outline-offset: var(--ds-focus-offset);
+  }
+}
+
+/* DS type roles (font-size + line-height pairs). Deliberately not named
+   text-*: the cn() class merger treats unknown text-* utilities as colours and
+   would drop them when a text colour class follows. */
+@utility type-meta {
+  font-size: var(--ds-font-size-meta);
+  line-height: var(--ds-line-caption);
+}
+@utility type-caption {
+  font-size: var(--ds-text-caption);
+  line-height: var(--ds-line-caption);
+}
+@utility type-label {
+  font-size: var(--ds-text-label);
+  line-height: var(--ds-line-label);
+}
+@utility type-small {
+  font-size: var(--ds-text-small);
+  line-height: var(--ds-line-small);
+}
+@utility type-dialog {
+  font-size: var(--ds-text-dialog);
+  line-height: var(--ds-line-dialog);
+  letter-spacing: var(--ds-tracking-dialog);
+}
+@utility type-page {
+  font-size: var(--ds-text-page);
+  line-height: var(--ds-line-page);
+  letter-spacing: -1px;
+}
+
+/* Button focus: the DS 2px focus-ring outline at the Figma 2px offset. An
+   outline never affects layout, so focus can't change button dimensions. */
+@utility ds-button-focus {
+  &:focus-visible {
+    outline: var(--ds-focus-width) solid var(--ds-focus-ring);
+    outline-offset: var(--ds-button-focus-offset);
+  }
+}
+
+/* Button loader: three dots, one dimmed at a time (Figma "Loading (sm|md)"). */
+@keyframes ds-button-dot {
+  0%,
+  33.33% {
+    opacity: var(--ds-button-loader-dim);
+  }
+  33.34%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* DS state transition: colour/border/shadow only, 120ms. */
+@utility ds-transition {
+  transition-property: background-color, border-color, color, box-shadow;
+  transition-duration: var(--ds-duration-fast);
+  transition-timing-function: var(--ds-ease);
+}
+
+/* ============================================================================
+   Proposal Generator Design System — foundation (Phase 1 of the DS migration)
+   Source of truth: design-system/proposal-generator-design-system.html
+   Values are transcribed verbatim (BASE → SEMANTIC → COMPONENT); nothing here
+   is reinterpreted. All tokens are namespaced --ds-* so they can be added
+   without forcing unmigrated shadcn/Tailwind consumers onto new geometry.
+   Product components keep consuming the existing shadcn variable names below;
+   those names are bridged to --ds-* roles only where the role is equivalent,
+   so today's components already pick up DS colors. Primitive-level migration
+   (Button, Input, Select, radii, shadows, control heights, etc.) happens in
+   Phase 2+. See the Phase 1 report for exactly which names were bridged. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  /* ---- DS base palette (raw values live only here) ---- */
+  --ds-brand-orange-50: #fff0e5;
+  --ds-brand-orange-100: #ffecdf;
+  --ds-brand-orange-500: #ff6701;
+  --ds-brand-orange-700: #bd4200;
+  --ds-brand-orange-800: #a63700;
+  --ds-brand-orange-900: #882c00;
+  --ds-brand-red-orange-500: #fa491f;
+  --ds-yellow-50: #fff5d6;
+  --ds-yellow-500: #ffcc01;
+  --ds-yellow-900: #584300;
+  --ds-neutral-0: #ffffff;
+  --ds-neutral-25: #fffdfa;
+  --ds-neutral-50: #faf8f4;
+  --ds-neutral-100: #eee8e0;
+  --ds-neutral-200: #ded6cd;
+  --ds-neutral-300: #c9beb2;
+  --ds-neutral-400: #8c8075;
+  --ds-neutral-500: #6d6259;
+  --ds-neutral-600: #594f47;
+  --ds-neutral-700: #473e37;
+  --ds-neutral-800: #342c26;
+  --ds-neutral-900: #241e19;
+  --ds-green-50: #ebf3e9;
+  --ds-green-700: #326443;
+  --ds-amber-700: #785411;
+  --ds-red-50: #fbecee;
+  --ds-red-700: #b42d37;
+  --ds-red-800: #95232c;
+  --ds-red-900: #781b24;
+  --ds-ink-alpha-03: #241e1908;
+  --ds-ink-alpha-04: #241e190a;
+  --ds-ink-alpha-07: #241e1912;
+  --ds-ink-alpha-14: #241e1924;
+  --ds-ink-alpha-40: #241e1966;
+  --ds-white-alpha-35: #ffffff59;
+
+  /* Immutable bases reserved for the dark semantic remap (activated Phase 7) */
+  --ds-charcoal-950: #171411;
+  --ds-charcoal-900: #211d19;
+  --ds-charcoal-850: #2b2520;
+  --ds-charcoal-800: #352d26;
+  --ds-charcoal-700: #51453a;
+  --ds-charcoal-500: #9d8c7c;
+  --ds-charcoal-300: #cbbcaf;
+  --ds-charcoal-100: #f3ebe2;
+  --ds-orange-300: #ff9a5c;
+  --ds-orange-200: #ffb483;
+  --ds-orange-100: #ffcca8;
+  --ds-orange-dark-900: #3b2418;
+  --ds-orange-dark-800: #47291a;
+  --ds-green-300: #8ccd9a;
+  --ds-green-dark-900: #182b20;
+  --ds-amber-300: #eac773;
+  --ds-amber-dark-900: #332a16;
+  --ds-red-300: #f08f97;
+  --ds-red-200: #f6adb2;
+  --ds-red-100: #ffd0d4;
+  --ds-red-dark-900: #391f24;
+  --ds-black-alpha-60: #00000099;
+
+  /* ---- DS semantic tokens (light) ---- */
+  --ds-background: var(--ds-neutral-50);
+  --ds-surface: var(--ds-neutral-25);
+  --ds-surface-elevated: var(--ds-neutral-0);
+  --ds-surface-muted: var(--ds-neutral-100);
+  --ds-surface-hover: var(--ds-neutral-50);
+  --ds-surface-active: var(--ds-neutral-100);
+  --ds-foreground: var(--ds-neutral-900);
+  --ds-foreground-muted: var(--ds-neutral-500);
+  --ds-foreground-secondary: var(--ds-neutral-600);
+  --ds-foreground-inverse: var(--ds-neutral-0);
+  --ds-border: var(--ds-neutral-300);
+  --ds-border-subtle: var(--ds-neutral-200);
+  --ds-border-control: var(--ds-neutral-400);
+  --ds-border-hover: var(--ds-neutral-600);
+  --ds-primary: var(--ds-brand-orange-700);
+  --ds-primary-hover: var(--ds-brand-orange-800);
+  --ds-primary-active: var(--ds-brand-orange-900);
+  --ds-primary-subtle: var(--ds-brand-orange-50);
+  --ds-primary-subtle-hover: var(--ds-brand-orange-100);
+  --ds-border-selected: var(--ds-primary);
+  --ds-border-focus: var(--ds-primary);
+  --ds-focus-ring: var(--ds-primary);
+  --ds-foreground-on-primary: var(--ds-neutral-0);
+  --ds-foreground-on-brand: var(--ds-neutral-900);
+  --ds-brand-emphasis: var(--ds-brand-orange-500);
+  --ds-brand-energy: var(--ds-brand-red-orange-500);
+  --ds-accent: var(--ds-yellow-500);
+  --ds-accent-subtle: var(--ds-yellow-50);
+  --ds-accent-foreground: var(--ds-yellow-900);
+  --ds-border-accent: var(--ds-yellow-900);
+  --ds-success: var(--ds-green-700);
+  --ds-success-subtle: var(--ds-green-50);
+  --ds-warning: var(--ds-amber-700);
+  --ds-warning-subtle: var(--ds-yellow-50);
+  --ds-destructive: var(--ds-red-700);
+  --ds-destructive-hover: var(--ds-red-800);
+  --ds-destructive-active: var(--ds-red-900);
+  --ds-destructive-subtle: var(--ds-red-50);
+  --ds-foreground-on-destructive: var(--ds-neutral-0);
+  --ds-disabled-background: var(--ds-neutral-100);
+  --ds-disabled-foreground: var(--ds-neutral-500);
+  --ds-disabled-border: var(--ds-neutral-300);
+  --ds-disabled-indicator: var(--ds-neutral-400);
+  --ds-overlay-backdrop: var(--ds-ink-alpha-40);
+  --ds-tooltip-background: var(--ds-neutral-900);
+  --ds-skeleton-background: var(--ds-neutral-100);
+  --ds-spinner-track: var(--ds-white-alpha-35);
+
+  /* ---- DS typography ---- */
+  --ds-font-body: var(--font-figtree), Arial, sans-serif;
+  --ds-font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --ds-weight-regular: 400;
+  --ds-weight-medium: 500;
+  --ds-weight-semibold: 600;
+  --ds-weight-bold: 700;
+  --ds-font-size-micro: 10px;
+  --ds-font-size-meta: 11px;
+  --ds-text-caption: 12px;
+  --ds-text-label: 13px;
+  --ds-text-small: 14px;
+  --ds-text-body: 16px;
+  --ds-text-dialog: 18px;
+  --ds-text-section: 24px;
+  --ds-text-page: 32px;
+  --ds-text-display: 48px;
+  --ds-line-caption: 18px;
+  --ds-line-label: 20px;
+  --ds-line-small: 22px;
+  --ds-line-body: 26px;
+  --ds-line-dialog: 24px;
+  --ds-line-section: 32px;
+  --ds-line-page: 40px;
+  --ds-line-display: 52px;
+  --ds-leading-copy: 1.6;
+  --ds-tracking-dialog: -0.02em;
+
+  /* ---- DS spacing scale ---- */
+  --ds-space-half: 2px;
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-5: 20px;
+  --ds-space-6: 24px;
+  --ds-space-8: 32px;
+  --ds-space-10: 40px;
+  --ds-space-12: 48px;
+  --ds-space-16: 64px;
+
+  /* ---- DS layout ---- */
+  --ds-layout-shell: 1344px;
+  --ds-layout-gutter: var(--ds-space-8);
+  --ds-layout-gutter-small: var(--ds-space-4);
+  --ds-layout-section: var(--ds-space-12);
+  --ds-layout-grid-gap: var(--ds-space-6);
+  --ds-content-max: 1120px;
+  --ds-reading-max: 68ch;
+
+  /* ---- DS control geometry (not yet applied to components) ---- */
+  --ds-control-sm: 30px;
+  --ds-control-md: 36px;
+  --ds-control-lg: 44px;
+  --ds-touch-target: 44px;
+  --ds-control-padding-x: var(--ds-space-3);
+  --ds-control-padding-sm: var(--ds-space-2);
+  --ds-control-padding-lg: var(--ds-space-4);
+
+  /* ---- DS icon sizes (DS --icon-sm/md/lg; Figma Sizing Icon/14|16|18) ---- */
+  --ds-icon-sm: 14px;
+  --ds-icon-md: 16px;
+  --ds-icon-lg: 18px;
+  --ds-icon-xl: 20px; /* Figma Sizing Icon/20 — Large button loader */
+
+  /* ---- Button (Figma "Buttons" board). Same size = same geometry across
+     variants; variants only change colour. ---- */
+  --ds-button-padding-sm: var(--ds-space-3);
+  --ds-button-padding-md: var(--ds-space-4);
+  --ds-button-padding-lg: var(--ds-space-5);
+  --ds-button-gap-sm: var(--ds-space-1);
+  --ds-button-gap-md: var(--ds-space-2);
+  --ds-button-gap-lg: var(--ds-space-2);
+  --ds-button-focus-offset: var(--ds-space-half);
+  --ds-button-loader-dot: 3px;
+  --ds-button-loader-dim: 0.35;
+
+  /* Button role aliases — mirror the approved Figma Semantic mappings used by
+     Button (and the DS HTML --button-*). Kept Button-scoped so other components
+     keep their own --ds-primary-subtle / --ds-surface-hover roles. */
+  --ds-button-secondary-background: var(--ds-neutral-50);
+  --ds-button-secondary-background-hover: var(--ds-neutral-100);
+  --ds-button-secondary-background-active: var(--ds-neutral-200);
+  --ds-button-secondary-border: var(--ds-neutral-200);
+  --ds-button-ghost-background-hover: var(--ds-neutral-100);
+  --ds-button-ghost-background-active: var(--ds-neutral-200);
+
+  /* ---- DS shape (not yet applied to components) ---- */
+  --ds-radius-xs: 4px;
+  --ds-radius-sm: 6px;
+  --ds-radius-md: 8px;
+  --ds-radius-lg: 12px;
+  --ds-radius-full: 999px;
+  --ds-border-width: 1px;
+  --ds-focus-width: 2px;
+  --ds-focus-offset: 3px;
+
+  /* ---- App page widths: compositions of DS layout tokens.
+     --app-page-max is the DS content width (1120px) plus gutters. The narrow
+     column (forms, lists, reading) is NOT a DS token — the DS defines no
+     form/list width — so 720px, the app's pre-migration content width, is
+     kept as an explicit app-level value. ---- */
+  --app-narrow-content: 720px;
+  --app-page-max: calc(var(--ds-content-max) + 2 * var(--ds-layout-gutter));
+  --app-page-narrow-max: calc(var(--app-narrow-content) + 2 * var(--ds-layout-gutter));
+
+  /* ---- DS component metrics & motion (used by migrated primitives) ---- */
+  --ds-chip-height: 30px;
+  --ds-textarea-min-height: 96px;
+  --ds-spinner-size: 14px;
+  --ds-spinner-stroke: 1.5px;
+  --ds-duration-fast: 120ms;
+  --ds-duration-spinner: 800ms;
+  --ds-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* ---- DS elevation ---- */
+  --ds-shadow-0: none;
+  --ds-shadow-1: 0 2px 6px var(--ds-ink-alpha-04), 0 1px 2px var(--ds-ink-alpha-03);
+  --ds-shadow-2: 0 8px 24px var(--ds-ink-alpha-07), 0 2px 6px var(--ds-ink-alpha-03);
+  --ds-shadow-3: 0 24px 64px var(--ds-ink-alpha-14), 0 4px 12px var(--ds-ink-alpha-04);
+  --ds-shadow-control: 0 1px 2px var(--ds-ink-alpha-03);
+  --ds-shadow-hover-ring: 0 0 0 var(--ds-focus-offset) var(--ds-surface-muted);
+
+  /* ---- Bridge: existing shadcn semantic names now resolve through the DS.
+     Only roles with an equivalent, unambiguous DS meaning are repointed here.
+     --secondary and --accent keep their legacy values (see note below the
+     dark block) because DS's own --accent role (yellow) is not a drop-in
+     replacement for shadcn's neutral hover/secondary surfaces used by
+     still-unmigrated primitives — that decision belongs to Phase 2. ---- */
+  --background: var(--ds-background);
+  --foreground: var(--ds-foreground);
+  --card: var(--ds-surface);
+  --card-foreground: var(--ds-foreground);
+  --popover: var(--ds-surface-elevated);
+  --popover-foreground: var(--ds-foreground);
+  --primary: var(--ds-primary);
+  --primary-foreground: var(--ds-foreground-on-primary);
+  --secondary: oklch(0.965 0.005 80);
+  --secondary-foreground: oklch(0.24 0.008 75);
+  --muted: var(--ds-surface-muted);
+  --muted-foreground: var(--ds-foreground-muted);
+  --accent: oklch(0.955 0.008 80);
+  --accent-foreground: oklch(0.24 0.008 75);
+  --destructive: var(--ds-destructive);
+  --destructive-foreground: var(--ds-foreground-on-destructive);
+  --border: var(--ds-border);
+  --input: var(--ds-border-control);
+  --ring: var(--ds-focus-ring);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  --radius: 0.5rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -84,24 +450,81 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  /* DS dark semantic remap — mirrors design-system/proposal-generator-
+     design-system.html's :root[data-theme="dark"] block exactly. This scope
+     is not yet activated anywhere (no toggle exists until Phase 7); it only
+     establishes the values so the bridged shadcn names below resolve
+     correctly the moment a .dark class is applied to an ancestor. */
+  --ds-background: var(--ds-charcoal-950);
+  --ds-surface: var(--ds-charcoal-900);
+  --ds-surface-elevated: var(--ds-charcoal-850);
+  --ds-surface-muted: var(--ds-charcoal-800);
+  --ds-surface-hover: var(--ds-charcoal-850);
+  --ds-surface-active: var(--ds-charcoal-800);
+  --ds-foreground: var(--ds-charcoal-100);
+  --ds-foreground-muted: var(--ds-charcoal-300);
+  --ds-foreground-secondary: var(--ds-charcoal-300);
+  --ds-foreground-inverse: var(--ds-charcoal-950);
+  --ds-primary: var(--ds-orange-300);
+  --ds-primary-hover: var(--ds-orange-200);
+  --ds-primary-active: var(--ds-orange-100);
+  --ds-primary-subtle: var(--ds-orange-dark-900);
+  --ds-primary-subtle-hover: var(--ds-orange-dark-800);
+  --ds-foreground-on-primary: var(--ds-charcoal-950);
+  --ds-foreground-on-destructive: var(--ds-charcoal-950);
+  --ds-foreground-on-accent: var(--ds-yellow-900);
+  --ds-accent-foreground: var(--ds-amber-300);
+  --ds-accent-subtle: var(--ds-amber-dark-900);
+  --ds-border: var(--ds-charcoal-700);
+  --ds-border-subtle: var(--ds-charcoal-700);
+  --ds-border-control: var(--ds-charcoal-500);
+  --ds-border-hover: var(--ds-charcoal-300);
+  --ds-border-selected: var(--ds-primary);
+  --ds-border-focus: var(--ds-primary);
+  --ds-focus-ring: var(--ds-primary);
+  --ds-success: var(--ds-green-300);
+  --ds-success-subtle: var(--ds-green-dark-900);
+  --ds-warning: var(--ds-amber-300);
+  --ds-warning-subtle: var(--ds-amber-dark-900);
+  --ds-destructive: var(--ds-red-300);
+  --ds-destructive-hover: var(--ds-red-200);
+  --ds-destructive-active: var(--ds-red-100);
+  --ds-destructive-subtle: var(--ds-red-dark-900);
+  --ds-disabled-background: var(--ds-charcoal-800);
+  --ds-disabled-foreground: var(--ds-charcoal-300);
+  --ds-disabled-border: var(--ds-charcoal-500);
+  --ds-disabled-indicator: var(--ds-charcoal-500);
+  --ds-tooltip-background: var(--ds-charcoal-100);
+  --ds-skeleton-background: var(--ds-charcoal-800);
+  --ds-overlay-backdrop: var(--ds-black-alpha-60);
+  --ds-button-secondary-background: var(--ds-charcoal-850);
+  --ds-button-secondary-background-hover: var(--ds-charcoal-800);
+  --ds-button-secondary-background-active: var(--ds-charcoal-700);
+  --ds-button-secondary-border: var(--ds-charcoal-500);
+  --ds-button-ghost-background-hover: var(--ds-charcoal-850);
+  --ds-button-ghost-background-active: var(--ds-charcoal-800);
+
+  /* Same bridge as :root, so the dark values above take effect automatically
+     once .dark is applied to an ancestor. */
+  --background: var(--ds-background);
+  --foreground: var(--ds-foreground);
+  --card: var(--ds-surface);
+  --card-foreground: var(--ds-foreground);
+  --popover: var(--ds-surface-elevated);
+  --popover-foreground: var(--ds-foreground);
+  --primary: var(--ds-primary);
+  --primary-foreground: var(--ds-foreground-on-primary);
+  --secondary: oklch(0.27 0.007 75);
+  --secondary-foreground: oklch(0.96 0.004 80);
+  --muted: var(--ds-surface-muted);
+  --muted-foreground: var(--ds-foreground-muted);
+  --accent: oklch(0.29 0.008 75);
+  --accent-foreground: oklch(0.96 0.004 80);
+  --destructive: var(--ds-destructive);
+  --destructive-foreground: var(--ds-foreground-on-destructive);
+  --border: var(--ds-border);
+  --input: var(--ds-border-control);
+  --ring: var(--ds-focus-ring);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -123,8 +546,24 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-size: var(--ds-text-small);
+    line-height: var(--ds-leading-copy);
   }
   html {
     @apply font-sans;
+  }
+
+  /* Hover/focus transitions and the loading spinners run unconditionally
+     otherwise. Keep a single frame so state changes still land, without
+     animating for anyone who asked the OS not to. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

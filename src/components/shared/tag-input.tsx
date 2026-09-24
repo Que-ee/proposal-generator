@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { X } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -60,17 +59,20 @@ export function TagInput({
       {values.length > 0 ? (
         <div className="flex flex-wrap gap-2">
           {values.map((tag) => (
-            <Badge key={tag} variant="secondary" className="gap-1 pr-1">
+            <span
+              key={tag}
+              className="inline-flex min-h-(--ds-chip-height) items-center gap-1 rounded-ds-xs border border-border-control bg-surface pr-1 pl-3 type-caption text-foreground pointer-coarse:min-h-(--ds-touch-target)"
+            >
               {tag}
               <button
                 type="button"
                 onClick={() => removeTag(tag)}
                 aria-label={`Remove ${tag}`}
-                className="relative rounded-full p-0.5 hover:bg-foreground/10 before:absolute before:-inset-1.5 before:content-['']"
+                className="grid size-5 place-items-center rounded-ds-xs text-muted-foreground ds-transition ds-focus hover:bg-surface-muted pointer-coarse:size-11"
               >
-                <X className="size-3" />
+                <X className="size-3.5" />
               </button>
-            </Badge>
+            </span>
           ))}
         </div>
       ) : null}

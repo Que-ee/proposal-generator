@@ -48,18 +48,18 @@ export function ListInput({
             onClick={() => removeAt(index)}
             aria-label="Remove item"
           >
-            <Trash2 className="size-4" />
+            <Trash2 />
           </Button>
         </div>
       ))}
       <Button
         type="button"
-        variant="outline"
+        variant="secondary"
         size="sm"
         onClick={addItem}
-        className="w-fit gap-1"
+        className="w-fit"
       >
-        <Plus className="size-3.5" />
+        <Plus />
         {addLabel}
       </Button>
     </div>

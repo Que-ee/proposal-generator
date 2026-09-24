@@ -1,3 +1,4 @@
+import { PageContainer } from "@/components/shared/page-container";
 import { ProposalDetail } from "@/components/proposals/proposal-detail";
 
 export default async function ProposalDetailPage(
@@ -6,8 +7,8 @@ export default async function ProposalDetailPage(
   const { id } = await props.params;
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
+    <PageContainer>
       <ProposalDetail id={id} />
-    </div>
+    </PageContainer>
   );
 }
